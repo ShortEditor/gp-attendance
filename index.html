@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="GP Attendance">
+    <meta name="description" content="Government Polytechnic Dharmavaram Attendance System">
+    
+    <title>GP Dharmavaram Attendance System</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- iOS Icons -->
+    <link rel="apple-touch-icon" href="icon-152.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="icon-72.png">
+    <link rel="apple-touch-icon" sizes="96x96" href="icon-96.png">
+    <link rel="apple-touch-icon" sizes="128x128" href="icon-128.png">
+    <link rel="apple-touch-icon" sizes="144x144" href="icon-144.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="icon-152.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+    <link rel="apple-touch-icon" sizes="384x384" href="icon-384.png">
+    <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="icon-72.png">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* Install Prompt */
+        .install-prompt {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: none;
+            z-index: 10000;
+            animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .install-prompt.show {
+            display: block;
+        }
+        .install-prompt h3 {
+            color: #2a5298;
+            margin-bottom: 10px;
+        }
+        .install-prompt p {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        .install-prompt button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        .install-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .dismiss-btn {
+            background: #e0e0e0;
+            color: #666;
+        }
+        
+        /* Offline Indicator */
+        .offline-indicator {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: #ff9800;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            display: none;
+            z-index: 9999;
+        }
+        .offline-indicator.show {
+            display: block;
+        }
+        
+        /* Rest of your existing styles */
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .login-header h1 {
+            color: #2a5298;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        .pwa-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+        .logout-btn {
+            position: absolute;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 8px 20px;
+            background: rgba(255,255,255,0.2);
+            border: 1px solid white;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .user-info {
+            position: absolute;
+            left: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .sync-status {
+            position: absolute;
+            right: 120px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 12px;
+            padding: 5px 10px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 5px;
+        }
+        .nav-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e0e0e0;
+            overflow-x: auto;
+        }
+        .nav-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        .nav-tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .form-group select, .form-group input {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #ee0979 0%, #ff6a00 100%);
+            color: white;
+        }
+        .btn-secondary { background: #6c757d; color: white; }
+        .attendance-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 13px;
+        }
+        .attendance-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .attendance-table th, .attendance-table td {
+            padding: 10px 8px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .checkbox-cell { text-align: center; }
+        .checkbox-cell input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        .period-checkboxes {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .period-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .period-checkbox input {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-card h3 { font-size: 28px; margin-bottom: 5px; }
+        .hidden { display: none; }
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: #856404;
+        }
+        .subject-list {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .subject-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: white;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border: 1px solid #e0e0e0;
+        }
+        .timetable-entry {
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @media (max-width: 768px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .attendance-table { font-size: 11px; }
+            .nav-tab { font-size: 12px; padding: 10px 5px; }
+            body { padding: 10px; }
+            .user-info, .sync-status { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Offline Indicator -->
+    <div id="offlineIndicator" class="offline-indicator">
+        ⚠️ You're offline. Changes will sync when connection is restored.
+    </div>
+
+    <!-- Install Prompt -->
+    <div id="installPrompt" class="install-prompt">
+        <h3>📱 Install GP Attendance App</h3>
+        <p>Install this app on your device for quick access and offline functionality!</p>
+        <button class="install-btn" onclick="installApp()">Install</button>
+        <button class="dismiss-btn" onclick="dismissInstall()">Not Now</button>
+    </div>
+
+    <!-- LOGIN SCREEN -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-header">
+            <h1>🎓 GP Dharmavaram</h1>
+            <p>Attendance Management System</p>
+            <span class="pwa-badge">📱 Mobile App</span>
+        </div>
+        <div class="form-group">
+            <label>Login Type</label>
+            <select id="loginType">
+                <option value="admin">Admin</option>
+                <option value="user">User (Faculty)</option>
+            </select>
+        </div>
+        <div class="form-group" style="margin-top: 15px;">
+            <label>Email</label>
+            <input type="email" id="loginEmail" placeholder="Enter email">
+        </div>
+        <div class="form-group" style="margin-top: 15px;">
+            <label>Password</label>
+            <input type="password" id="loginPassword" placeholder="Enter password">
+        </div>
+        <button class="btn btn-primary" onclick="login()" style="width: 100%; margin-top: 20px;">Login</button>
+        <div id="loginError" style="color: red; margin-top: 10px; display: none;"></div>
+        <div id="loginLoader" class="hidden"><div class="loader"></div></div>
+    </div>
+
+    <!-- MAIN APPLICATION (Same as Firebase version) -->
+    <div id="mainApp" class="hidden">
+        <div class="container">
+            <div class="header">
+                <div class="user-info">
+                    <div>👤 <span id="currentUserDisplay"></span></div>
+                    <div style="font-size: 12px; margin-top: 5px;"><span id="userTypeDisplay"></span></div>
+                </div>
+                <div class="sync-status" id="syncStatus">🌐 Connected</div>
+                <h1>Government Polytechnic, Dharmavaram</h1>
+                <p>Computer Engineering - Attendance System AY 2025-26</p>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+            
+            <div class="nav-tabs" id="navTabs"></div>
+            
+            <!-- All tabs content here - same as Firebase version -->
+            <!-- For brevity, using placeholder. In actual file, include all tabs from Firebase version -->
+            <div id="attendance" class="tab-content">
+                <h2 style="color: #2a5298; padding: 20px;">Mark Attendance Tab</h2>
+                <p style="padding: 20px;">Include all attendance marking functionality from Firebase version...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <script>
+        // PWA Install Prompt
+        let deferredPrompt;
+        import { initializeApp } from "firebase/app";
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            // Show install prompt after 3 seconds
+            setTimeout(() => {
+                document.getElementById('installPrompt').classList.add('show');
+            }, 3000);
+        });
+
+        function installApp() {
+            if (!deferredPrompt) {
+                alert('App is already installed or browser doesn\'t support installation');
+                return;
+            }
+            
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then((choiceResult) => {
+                if (choiceResult.outcome === 'accepted') {
+                    console.log('User accepted the install prompt');
+                }
+                deferredPrompt = null;
+                document.getElementById('installPrompt').classList.remove('show');
+            });
+        }
+
+        function dismissInstall() {
+            document.getElementById('installPrompt').classList.remove('show');
+        }
+
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then((registration) => {
+                        console.log('ServiceWorker registered:', registration);
+                    })
+                    .catch((error) => {
+                        console.log('ServiceWorker registration failed:', error);
+                    });
+            });
+        }
+
+        // Online/Offline Detection
+        window.addEventListener('online', () => {
+            document.getElementById('offlineIndicator').classList.remove('show');
+            document.getElementById('syncStatus').innerHTML = '🌐 Connected';
+            document.getElementById('syncStatus').style.background = 'rgba(76, 175, 80, 0.3)';
+        });
+
+        window.addEventListener('offline', () => {
+            document.getElementById('offlineIndicator').classList.add('show');
+            document.getElementById('syncStatus').innerHTML = '⚠️ Offline';
+            document.getElementById('syncStatus').style.background = 'rgba(255, 152, 0, 0.3)';
+        });
+
+        // Firebase Configuration (REPLACE WITH YOUR CONFIG)
+        const firebaseConfig = {
+  apiKey: "AIzaSyBJ2J0cRNPLqC_eXOftQWDOWiXi-0DamII",
+  authDomain: "gp-dharmavaram-attendanc-d3e73.firebaseapp.com",
+  databaseURL: "https://gp-dharmavaram-attendanc-d3e73-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "gp-dharmavaram-attendanc-d3e73",
+  storageBucket: "gp-dharmavaram-attendanc-d3e73.firebasestorage.app",
+  messagingSenderId: "619417770760",
+  appId: "1:619417770760:web:c510ec2cbc25e873e76abd"
+};
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.database();
+
+        // Include all JavaScript from Firebase version here
+        // (All the login, attendance, timetable, student management functions)
+        
+        let currentUser = null;
+        let currentUserData = null;
+        let currentUserType = null;
+
+        async function login() {
+            const type = document.getElementById('loginType').value;
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!email || !password) {
+                showError('Please enter email and password');
+                return;
+            }
+            
+            document.getElementById('loginLoader').classList.remove('hidden');
+            
+            try {
+                const userCredential = await auth.signInWithEmailAndPassword(email, password);
+                const uid = userCredential.user.uid;
+                
+                const snapshot = await db.ref('users/' + uid).once('value');
+                const userData = snapshot.val();
+                
+                if (!userData || userData.type !== type) {
+                    await auth.signOut();
+                    showError('Invalid login type');
+                    document.getElementById('loginLoader').classList.add('hidden');
+                    return;
+                }
+                
+                currentUser = uid;
+                currentUserData = userData;
+                currentUserType = type;
+                
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('mainApp').classList.remove('hidden');
+                document.getElementById('currentUserDisplay').textContent = userData.name;
+                document.getElementById('userTypeDisplay').textContent = type === 'admin' ? '🔑 Administrator' : '👨‍🏫 Faculty';
+                
+                document.getElementById('loginLoader').classList.add('hidden');
+            } catch (error) {
+                showError('Login failed: ' + error.message);
+                document.getElementById('loginLoader').classList.add('hidden');
+            }
+        }
+
+        function showError(msg) {
+            document.getElementById('loginError').textContent = msg;
+            document.getElementById('loginError').style.display = 'block';
+        }
+
+        async function logout() {
+            await auth.signOut();
+            currentUser = null;
+            location.reload();
+        }
+
+        // Add all other functions from Firebase version here...
+
+    </script>
+</body>
+</html>
